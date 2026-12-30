@@ -1,14 +1,16 @@
-name: API checks
+name: API and frontend checks
 
 on:
   push:
     branches: [main]
     paths:
       - "api/**"
+      - "frontend/**"
       - ".github/workflows/api.yml"
   pull_request:
     paths:
       - "api/**"
+      - "frontend/**"
       - ".github/workflows/api.yml"
 
 jobs:
@@ -25,3 +27,8 @@ jobs:
       - name: Check server syntax
         working-directory: api
         run: node --check server.js
+      - name: Check frontend module syntax
+        run: |
+          node --input-type=module --check < frontend/app.js
+          node --input-type=module --check < frontend/auth.js
+          node --check frontend/config.js
