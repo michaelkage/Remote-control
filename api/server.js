@@ -326,7 +326,9 @@ app.post("/api/devices/:deviceId/commands", async (request, reply) => {
   return {ok:true,command:inserted.rows[0],message:"Command queued. Device-side command polling must be enabled in the MacroDroid agent before it can execute."};
 });
 
-app.addHook("onClose", async () => { if (pool) await pool.end(); });\n\napp.setErrorHandler((error, request, reply) => {
+app.addHook("onClose", async () => { if (pool) await pool.end(); });
+
+app.setErrorHandler((error, request, reply) => {
   request.log.error(error);
   reply.code(error.statusCode || 500).send({ ok:false, error:"request_failed" });
 });
