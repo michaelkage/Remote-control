@@ -27,3 +27,8 @@ jobs:
       - name: Check server syntax
         working-directory: api
         run: node --check server.js
+      - name: Check frontend module syntax
+        run: |
+          node --input-type=module --check < frontend/app.js
+          node --input-type=module --check < frontend/auth.js
+          node --check frontend/config.js
