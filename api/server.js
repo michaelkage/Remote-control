@@ -201,10 +201,10 @@ app.get("/api/devices", async (request, reply) => {
   return {ok:true,devices:result.rows};
 });
 
-app.post("/api/pairing-codes", async (request, reply) => {
+app.post("/api/pairing-codes", {config:{rateLimit:{max:5,timeWindow:"1 minute"}}}, async (request, reply) => {
   const userId = await requireUser(request, reply);
   if (!userId) return;
-  const code = randomBytes(4).toString("hex").toUpperCase();
+  const code = randomBytes(6).toString("hex").toUpperCase();
   await pool.query(
     "INSERT INTO public.device_pairing_codes (code_hash, created_by_user_id, expires_at) VALUES ($1,$2,now()+interval '5 minutes')",
     [sha256(code), userId]
@@ -212,12 +212,12 @@ app.post("/api/pairing-codes", async (request, reply) => {
   return {ok:true,code,expiresInSeconds:300,message:"Enter this one-time code in the device pairing step. It expires in five minutes."};
 });
 
-app.post("/api/pair/claim", async (request, reply) => {
+app.post("/api/pair/claim", {config:{rateLimit:{max:5,timeWindow:"1 minute"}}}, async (request, reply) => {
   if (!pool) return reply.code(503).send({ok:false,error:"database_not_configured"});
   const code = typeof request.body?.code === "string" ? request.body.code.trim().toUpperCase() : "";
   const deviceName = typeof request.body?.deviceName === "string" ? request.body.deviceName.trim().slice(0,80) : "Android device";
   const macroVersion = typeof request.body?.macroVersion === "string" ? request.body.macroVersion.trim().slice(0,32) : "unknown";
-  if (!/^[A-F0-9]{8}$/.test(code)) return reply.code(400).send({ok:false,error:"invalid_pairing_code"});
+  if (!/^[A-F0-9]{12}$/.test(code)) return reply.code(400).send({ok:false,error:"invalid_pairing_code"});
   const token = randomBytes(32).toString("base64url");
   const tokenHash = sha256(token);
   const client = await pool.connect();
@@ -233,7 +233,7 @@ app.post("/api/pair/claim", async (request, reply) => {
     }
     const ownerId = pairing.rows[0].created_by_user_id;
     const device = await client.query(
-      "INSERT INTO public.devices (owner_user_id,device_name,device_token_hash,status,macro_version,paired_at,last_seen_at) VALUES ($1,$2,$3,'online',$4,now(),now()) RETURNING id",
+      "INSERT INTO public.devices (owner_user_id,device_name,device_token_hash,status,macro_version,paired_at,last_seen_at) VALUES ($1,$2,$3,'offline',$4,now(),NULL) RETURNING id",
       [ownerId,deviceName || "Android device",tokenHash,macroVersion]
     );
     const deviceId = device.rows[0].id;
