@@ -17,6 +17,8 @@ const NEON_AUTH_JWKS_URL = process.env.NEON_AUTH_JWKS_URL || "";
 const pool = DATABASE_URL ? new Pool({ connectionString:DATABASE_URL, max:5, idleTimeoutMillis:30_000, connectionTimeoutMillis:5_000 }) : null;
 const JWKS = NEON_AUTH_JWKS_URL ? createRemoteJWKSet(new URL(NEON_AUTH_JWKS_URL)) : null;
 
+const DEVICE_COMMANDS = new Set(["wifi_on","wifi_off","wifi_toggle","data_on","data_off","bluetooth_on","bluetooth_off","hotspot_on","hotspot_off","torch_on","torch_off","volume_max","dnd_off","dnd_silence","screen_on","screen_off","home","back","stop_sound","dns_set"]);
+
 const COMMANDS = new Set([
   "wifi_on","wifi_off","wifi_toggle","data_on","data_off",
   "bluetooth_on","bluetooth_off","hotspot_on","hotspot_off",
@@ -190,7 +192,7 @@ app.get("/api/devices", async (request, reply) => {
   const userId = await requireUser(request, reply);
   if (!userId) return;
   const result = await pool.query(
-    `SELECT d.id, d.device_name, d.status, d.macro_version, d.capabilities,
+    `SELECT d.id, d.device_name, CASE WHEN d.last_seen_at IS NULL OR d.last_seen_at < now()-interval '2 minutes' THEN 'offline' ELSE d.status END AS status, d.macro_version, d.capabilities,
             d.last_seen_at, d.paired_at, dm.role, dm.permissions
        FROM public.devices d
        JOIN public.device_members dm ON dm.device_id=d.id
@@ -287,6 +289,43 @@ app.get("/api/device/commands", async (request, reply) => {
   return {ok:true,commands:result.rows};
 });
 
+app.get("/api/device/commands/next", async (request, reply) => {
+  const deviceId = await requireDevice(request, reply);
+  if (!deviceId) return;
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const result = await client.query(
+      `WITH candidate AS (
+         SELECT id FROM public.device_commands
+          WHERE device_id=$1 AND (
+            status='queued' OR
+            (status='delivered' AND delivered_at < now()-interval '2 minutes')
+          )
+          ORDER BY requested_at
+          LIMIT 1
+          FOR UPDATE SKIP LOCKED
+       )
+       UPDATE public.device_commands AS c
+          SET status='delivered', delivered_at=now()
+         FROM candidate
+        WHERE c.id=candidate.id
+        RETURNING c.id,c.command,c.parameters,c.requested_at`,
+      [deviceId]
+    );
+    await client.query("COMMIT");
+    if (!result.rowCount) return {ok:true,hasCommand:false,id:"",command:"",parameters:{}};
+    const row=result.rows[0];
+    return {ok:true,hasCommand:true,id:row.id,command:row.command,parameters:row.parameters||{},requestedAt:row.requested_at};
+  } catch(error) {
+    await client.query("ROLLBACK");
+    request.log.error({err:error},"Device command poll failed");
+    return reply.code(500).send({ok:false,error:"command_poll_failed"});
+  } finally {
+    client.release();
+  }
+});
+
 app.post("/api/device/commands/:id/result", async (request, reply) => {
   const deviceId = await requireDevice(request, reply);
   if (!deviceId) return;
@@ -309,9 +348,16 @@ app.post("/api/devices/:deviceId/commands", async (request, reply) => {
   const {deviceId} = request.params;
   if (!/^[0-9a-f-]{36}$/i.test(deviceId)) return reply.code(400).send({ok:false,error:"invalid_device_id"});
   const command = typeof request.body?.command === "string" ? request.body.command : "";
-  const parameters = request.body?.parameters && typeof request.body.parameters === "object" && !Array.isArray(request.body.parameters) ? request.body.parameters : {};
-  if (!COMMANDS.has(command) && command !== "dns_set") return reply.code(400).send({ok:false,error:"unsupported_command"});
+  let parameters = request.body?.parameters && typeof request.body.parameters === "object" && !Array.isArray(request.body.parameters) ? request.body.parameters : {};
+  if (!DEVICE_COMMANDS.has(command)) return reply.code(400).send({ok:false,error:"unsupported_command"});
   if (Buffer.byteLength(JSON.stringify(parameters)) > 2048) return reply.code(400).send({ok:false,error:"parameters_too_large"});
+  if (command === "dns_set") {
+    const hostname = typeof parameters.hostname === "string" ? resolveDnsProvider(parameters.hostname) : null;
+    if (!hostname) return reply.code(400).send({ok:false,error:"unsupported_dns_provider"});
+    parameters = {hostname};
+  } else if (Object.keys(parameters).length) {
+    return reply.code(400).send({ok:false,error:"unexpected_command_parameters"});
+  }
   const member = await pool.query(
     "SELECT role FROM public.device_members WHERE device_id=$1 AND user_id=$2",
     [deviceId,userId]
@@ -323,7 +369,7 @@ app.post("/api/devices/:deviceId/commands", async (request, reply) => {
     "INSERT INTO public.device_commands (device_id,requested_by_user_id,command,parameters) VALUES ($1,$2,$3,$4::jsonb) RETURNING id,status,requested_at",
     [deviceId,userId,command,JSON.stringify(parameters)]
   );
-  return {ok:true,command:inserted.rows[0],message:"Command queued. Device-side command polling must be enabled in the MacroDroid agent before it can execute."};
+  return {ok:true,command:inserted.rows[0],message:"Command queued for this device. MacroDroid will execute it on its next check-in."};
 });
 
 app.addHook("onClose", async () => { if (pool) await pool.end(); });
