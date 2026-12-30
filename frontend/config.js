@@ -1,2 +1,2 @@
-// Set this to your deployed Render API origin, without a trailing slash.
-window.REMOTE_CONFIG = { API_BASE_URL: "https://REPLACE-WITH-RENDER-SERVICE.onrender.com" };
+// Public API origin. Never put the MacroDroid webhook URL or access token in this file.
+window.REMOTE_CONFIG = { API_BASE_URL: "https://remote-control-api.onrender.com" };
