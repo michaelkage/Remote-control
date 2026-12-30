@@ -53,6 +53,12 @@
           <button class="secondary-button" id="refresh-status">↻ <span>Refresh</span></button>
         </div>
 
+        <section class="command-dock" aria-label="Device command bar">
+          <div class="command-dock-heading"><span class="command-prompt">›_</span><div><b>Command bar</b><small>Describe what you want your phone to do.</small></div><span class="command-beta">ADVANCED</span></div>
+          <form id="command-form" class="command-form"><span class="command-chevron">›</span><input id="command-input" autocomplete="off" spellcheck="false" placeholder="Try: dns set 1.1.1.1" aria-label="Enter a device command"><button type="submit" class="command-run">Run <span>↗</span></button></form>
+          <div class="command-examples"><button type="button" data-command-example="dns set 1.1.1.1">Set DNS</button><button type="button" data-command-example="show ip address">IP address</button><button type="button" data-command-example="show battery">Battery info</button></div>
+          <pre id="command-output" class="command-output hidden" aria-live="polite"></pre>
+        </section>
         <section class="view-panel" data-panel="overview">
           <div class="device-overview">
             <div class="device-copy"><div class="device-label"><span class="device-glyph">▯</span> YOUR DEVICE</div><h2>Android phone</h2><p id="device-status" class="device-state">Checking connection…</p><div class="device-meta"><span id="connection-indicator" class="connection-dot"></span><span id="connection-label">Checking connection</span></div></div>
@@ -60,10 +66,10 @@
           </div>
           <div class="section-title"><div><p class="overline">AT A GLANCE</p><h2>Quick actions</h2></div><button class="text-button" data-go="controls">All controls <span>→</span></button></div>
           <div class="quick-grid toggle-grid">
-            <button class="quick-card toggle-card" data-toggle="wifi" data-on-command="wifi_on" data-off-command="wifi_off" data-state="off" role="switch" aria-checked="false"><span class="quick-icon blue">⌁</span><b>Wi-Fi</b><small class="toggle-state">Off · last requested</small><span class="switch-track"><i></i></span></button>
-            <button class="quick-card toggle-card" data-toggle="bluetooth" data-on-command="bluetooth_on" data-off-command="bluetooth_off" data-state="off" role="switch" aria-checked="false"><span class="quick-icon purple">ᛒ</span><b>Bluetooth</b><small class="toggle-state">Off · last requested</small><span class="switch-track"><i></i></span></button>
-            <button class="quick-card toggle-card" data-toggle="torch" data-on-command="torch_on" data-off-command="torch_off" data-state="off" role="switch" aria-checked="false"><span class="quick-icon amber">✳</span><b>Flashlight</b><small class="toggle-state">Off · last requested</small><span class="switch-track"><i></i></span></button>
-            <button class="quick-card toggle-card" data-toggle="data" data-on-command="data_on" data-off-command="data_off" data-state="off" role="switch" aria-checked="false"><span class="quick-icon blue">⌁</span><b>Mobile data</b><small class="toggle-state">Off · last requested</small><span class="switch-track"><i></i></span></button>
+            <button class="quick-card toggle-card" data-toggle="wifi" data-on-command="wifi_on" data-off-command="wifi_off" data-state="off" role="switch" aria-checked="false"><span class="quick-icon blue">⌁</span><b>Wi-Fi</b><small class="toggle-state">Not synced · tap to enable</small><span class="switch-track"><i></i></span></button>
+            <button class="quick-card toggle-card" data-toggle="bluetooth" data-on-command="bluetooth_on" data-off-command="bluetooth_off" data-state="off" role="switch" aria-checked="false"><span class="quick-icon purple">ᛒ</span><b>Bluetooth</b><small class="toggle-state">Not synced · tap to enable</small><span class="switch-track"><i></i></span></button>
+            <button class="quick-card toggle-card" data-toggle="torch" data-on-command="torch_on" data-off-command="torch_off" data-state="off" role="switch" aria-checked="false"><span class="quick-icon amber">✳</span><b>Flashlight</b><small class="toggle-state">Not synced · tap to enable</small><span class="switch-track"><i></i></span></button>
+            <button class="quick-card toggle-card" data-toggle="data" data-on-command="data_on" data-off-command="data_off" data-state="off" role="switch" aria-checked="false"><span class="quick-icon blue">⌁</span><b>Mobile data</b><small class="toggle-state">Not synced · tap to enable</small><span class="switch-track"><i></i></span></button>
           </div>
           <div class="quick-action-line"><button class="secondary-button" data-command="stop_sound">◼ &nbsp; Stop sound</button><span>Toggle states show the last requested setting until live device sync is added.</span></div>
           <div class="section-title activity-title"><div><p class="overline">RECENT</p><h2>Latest activity</h2></div><button class="text-button" data-go="activity-view">View all <span>→</span></button></div>
@@ -94,12 +100,6 @@
         <section class="view-panel hidden" data-panel="activity-view">
           <div class="section-title first-section"><div><p class="overline">YOUR DEVICE HISTORY</p><h2>Activity</h2><p class="muted-copy">A local history of actions sent from this browser session.</p></div><button id="clear-log" class="secondary-button">Clear history</button></div>
           <div id="activity" class="activity-card"><p class="empty">Your actions will appear here.</p></div>
-        </section>
-        <section class="command-dock" aria-label="Device command bar">
-          <div class="command-dock-heading"><span class="command-prompt">›_</span><div><b>Command bar</b><small>Describe what you want your phone to do.</small></div><span class="command-beta">ADVANCED</span></div>
-          <form id="command-form" class="command-form"><span class="command-chevron">›</span><input id="command-input" autocomplete="off" spellcheck="false" placeholder="Try: dns set 1.1.1.1" aria-label="Enter a device command"><button type="submit" class="command-run">Run <span>↗</span></button></form>
-          <div class="command-examples"><button type="button" data-command-example="dns set 1.1.1.1">Set DNS</button><button type="button" data-command-example="show ip address">IP address</button><button type="button" data-command-example="show battery">Battery info</button></div>
-          <pre id="command-output" class="command-output hidden" aria-live="polite"></pre>
         </section>
         <div class="delivery-note"><span>ⓘ</span> A delivered command means MacroDroid accepted the request. Android-side completion is not yet confirmed.</div>
         <footer><span>REMOTE CONTROL</span><span>MADE FOR YOUR DEVICES</span></footer>
