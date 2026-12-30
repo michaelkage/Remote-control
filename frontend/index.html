@@ -20,7 +20,7 @@
       </nav>
       <div class="sidebar-bottom">
         <div class="help-card"><span class="help-icon">?</span><div><b>Need a hand?</b><small>Learn how device pairing works.</small></div></div>
-        <button id="logout" class="profile-button"><span class="avatar">M</span><span><b>Personal workspace</b><small>Secure session</small></span><span class="profile-more">···</span></button>
+        <button id="logout" class="profile-button"><span class="avatar" id="profile-avatar">U</span><span><b id="profile-name">Your workspace</b><small id="profile-email">Signed in</small></span><span class="profile-more">···</span></button>
       </div>
     </aside>
 
@@ -35,15 +35,19 @@
         <div class="login-card">
           <div class="login-mark">◉</div>
           <p class="overline">YOUR DEVICES, IN ONE PLACE</p>
-          <h1>Everything in<br>its right place.</h1>
-          <p class="muted-copy">Sign in to securely manage your Android device from anywhere.</p>
-          <form id="login-form">
-            <label for="token">Access token</label>
-            <input id="token" type="password" autocomplete="current-password" placeholder="Enter your access token" required>
-            <button class="primary-button" type="submit">Continue <span>→</span></button>
+          <h1 id="auth-title">Welcome back<span class="period">.</span></h1>
+          <p class="muted-copy" id="auth-subtitle">Sign in to your personal device workspace.</p>
+          <form id="login-form" class="auth-form">
+            <div id="name-field" class="hidden"><label for="account-name">Your name</label><input id="account-name" type="text" autocomplete="name" placeholder="Michael"></div>
+            <label for="account-email">Email address</label>
+            <input id="account-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+            <label for="account-password">Password</label>
+            <input id="account-password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required>
+            <button class="primary-button" id="auth-submit" type="submit">Sign in <span>→</span></button>
             <p id="login-error" class="error" role="status"></p>
           </form>
-          <p class="fine-print">Your token stays in this browser session.</p>
+          <p class="auth-switch"><span id="auth-switch-copy">New here?</span> <button id="auth-switch" type="button">Create an account</button></p>
+          <p class="fine-print">Your account is secured by Neon Auth. Your password is never stored by this dashboard.</p>
         </div>
       </section>
 
@@ -53,6 +57,12 @@
           <button class="secondary-button" id="refresh-status">↻ <span>Refresh</span></button>
         </div>
 
+        <section class="fleet-panel">
+          <div class="section-title"><div><p class="overline">YOUR DEVICE FLEET</p><h2>Devices</h2><p class="muted-copy">Only devices paired to your account appear here.</p></div><button id="refresh-devices" class="secondary-button">↻ <span>Refresh</span></button></div>
+          <div id="device-list" class="device-list"><p class="empty">Loading your devices…</p></div>
+          <div class="pairing-row"><div><b>Pair a new Android device</b><small>Generate a one-time code. It expires after five minutes.</small></div><button id="create-pairing" class="primary-button compact-button">Generate code <span>＋</span></button></div>
+          <div id="pairing-code-panel" class="pairing-code-panel hidden" aria-live="polite"><span>ONE-TIME PAIRING CODE</span><strong id="pairing-code"></strong><small id="pairing-expiry">Expires in five minutes</small></div>
+        </section>
         <section class="command-dock" aria-label="Device command bar">
           <div class="command-dock-heading"><span class="command-prompt">›_</span><div><b>Command bar</b><small>Describe what you want your phone to do.</small></div><span class="command-beta">ADVANCED</span></div>
           <form id="command-form" class="command-form"><span class="command-chevron">›</span><input id="command-input" autocomplete="off" spellcheck="false" placeholder="Try: dns set 1.1.1.1" aria-label="Enter a device command"><button type="submit" class="command-run">Run <span>↗</span></button></form>
@@ -61,7 +71,7 @@
         </section>
         <section class="view-panel" data-panel="overview">
           <div class="device-overview">
-            <div class="device-copy"><div class="device-label"><span class="device-glyph">▯</span> YOUR DEVICE</div><h2>Android phone</h2><p id="device-status" class="device-state">Checking connection…</p><div class="device-meta"><span id="connection-indicator" class="connection-dot"></span><span id="connection-label">Checking connection</span></div></div>
+            <div class="device-copy"><div class="device-label"><span class="device-glyph">▯</span> YOUR DEVICE</div><h2 id="selected-device-name">Select a device</h2><p id="device-status" class="device-state">Checking connection…</p><div class="device-meta"><span id="connection-indicator" class="connection-dot"></span><span id="connection-label">Checking connection</span></div></div>
             <div class="phone-art" aria-hidden="true"><div class="phone-screen"><div class="phone-speaker"></div><div class="phone-time">9:41</div><div class="phone-widget"></div><div class="phone-widget short"></div><div class="phone-dock"><i></i><i></i><i></i></div></div></div>
           </div>
           <div class="section-title"><div><p class="overline">AT A GLANCE</p><h2>Quick actions</h2></div><button class="text-button" data-go="controls">All controls <span>→</span></button></div>
@@ -71,7 +81,7 @@
             <button class="quick-card toggle-card" data-toggle="torch" data-on-command="torch_on" data-off-command="torch_off" data-state="off" role="switch" aria-checked="false"><span class="quick-icon amber">✳</span><b>Flashlight</b><small class="toggle-state">Not synced · tap to enable</small><span class="switch-track"><i></i></span></button>
             <button class="quick-card toggle-card" data-toggle="data" data-on-command="data_on" data-off-command="data_off" data-state="off" role="switch" aria-checked="false"><span class="quick-icon blue">⌁</span><b>Mobile data</b><small class="toggle-state">Not synced · tap to enable</small><span class="switch-track"><i></i></span></button>
           </div>
-          <div class="quick-action-line"><button class="secondary-button" data-command="stop_sound">◼ &nbsp; Stop sound</button><span>Toggle states show the last requested setting until live device sync is added.</span></div>
+          <div class="quick-action-line"><button class="secondary-button" data-command="stop_sound">◼ &nbsp; Stop sound</button><span>Switches queue commands for the selected device. Live state sync is coming with the MacroDroid agent.</span></div>
           <div class="section-title activity-title"><div><p class="overline">RECENT</p><h2>Latest activity</h2></div><button class="text-button" data-go="activity-view">View all <span>→</span></button></div>
           <div id="recent-activity" class="activity-card"><p class="empty">Your recent actions will appear here.</p></div>
         </section>
@@ -101,7 +111,7 @@
           <div class="section-title first-section"><div><p class="overline">YOUR DEVICE HISTORY</p><h2>Activity</h2><p class="muted-copy">A local history of actions sent from this browser session.</p></div><button id="clear-log" class="secondary-button">Clear history</button></div>
           <div id="activity" class="activity-card"><p class="empty">Your actions will appear here.</p></div>
         </section>
-        <div class="delivery-note"><span>ⓘ</span> A delivered command means MacroDroid accepted the request. Android-side completion is not yet confirmed.</div>
+        <div class="delivery-note"><span>ⓘ</span> Commands are queued to your selected device. Android-side completion requires the MacroDroid device agent.</div>
         <footer><span>REMOTE CONTROL</span><span>MADE FOR YOUR DEVICES</span></footer>
       </section>
     </main>
