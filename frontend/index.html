@@ -45,7 +45,10 @@
             <input id="account-password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required>
             <button class="primary-button" id="auth-submit" type="submit">Sign in <span>→</span></button>
             <p id="login-error" class="error" role="status"></p>
+            <button id="forgot-password" class="forgot-link" type="button">Forgot password?</button>
           </form>
+          <form id="forgot-form" class="auth-form hidden"><label for="reset-email">Email address</label><input id="reset-email" type="email" autocomplete="email" placeholder="you@example.com" required><button id="forgot-submit" class="primary-button" type="submit">Send reset link <span>→</span></button><p id="forgot-error" class="error" role="status"></p><button id="back-to-login" class="forgot-link" type="button">Back to sign in</button></form>
+          <form id="reset-form" class="auth-form hidden"><label for="new-password">New password</label><input id="new-password" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required><label for="confirm-password">Confirm new password</label><input id="confirm-password" type="password" minlength="8" autocomplete="new-password" placeholder="Repeat your new password" required><button id="reset-submit" class="primary-button" type="submit">Update password <span>→</span></button><p id="reset-error" class="error" role="status"></p></form>
           <p class="auth-switch"><span id="auth-switch-copy">New here?</span> <button id="auth-switch" type="button">Create an account</button></p>
           <p class="fine-print">Your account is secured by Neon Auth. Your password is never stored by this dashboard.</p>
         </div>
