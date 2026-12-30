@@ -97,7 +97,7 @@ function resolveDnsProvider(input) {
 }
 function parseTerminalInput(input) {
   if (typeof input !== "string" || input.length > 180) return { error:"invalid_command" };
-  const words = input.trim().toLowerCase().replaceAll("\\t", " ").split(" ").filter(Boolean);
+  const words = input.trim().toLowerCase().split(" ").filter(Boolean);
   if (words.length !== 3 || words[0] !== "dns" || words[1] !== "set") {
     return { error:"unsupported_terminal_command", message:"Currently supported: dns set 1.1.1.1 (or a DNS-over-TLS provider hostname)." };
   }
