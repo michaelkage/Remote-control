@@ -80,18 +80,21 @@ async function deliverToMacroDroid(request, reply, params, label) {
   }
 }
 function resolveDnsProvider(input) {
-  const value = input.trim().toLowerCase().replace(/\\.$/, "");
+  let value = input.trim().toLowerCase();
+  if (value.endsWith(".")) value = value.slice(0, -1);
   if (DNS_PROVIDERS.has(value)) return DNS_PROVIDERS.get(value);
-  if (value.length > 253 || !value.includes(".")) return null;
+  if (/^[0-9.]+$/.test(value) || value.length > 253 || !value.includes(".")) return null;
   const labels = value.split(".");
   if (labels.some(label => !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label))) return null;
   return value;
 }
 function parseTerminalInput(input) {
   if (typeof input !== "string" || input.length > 180) return { error:"invalid_command" };
-  const match = input.trim().match(/^dns\\s+set\\s+([^\\s]+)$/i);
-  if (!match) return { error:"unsupported_terminal_command", message:"Currently supported: dns set 1.1.1.1 (or a DNS-over-TLS provider hostname)." };
-  const hostname = resolveDnsProvider(match[1]);
+  const words = input.trim().toLowerCase().split(/\\s+/);
+  if (words.length !== 3 || words[0] !== "dns" || words[1] !== "set") {
+    return { error:"unsupported_terminal_command", message:"Currently supported: dns set 1.1.1.1 (or a DNS-over-TLS provider hostname)." };
+  }
+  const hostname = resolveDnsProvider(words[2]);
   if (!hostname) return { error:"unsupported_dns_provider", message:"Use a valid provider hostname or a supported DNS IP: 1.1.1.1, 8.8.8.8 or 9.9.9.9." };
   return { params:{ cmd:"dns_set", dns:hostname }, output:"Private DNS provider: " + hostname };
 }
