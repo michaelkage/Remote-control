@@ -22,6 +22,8 @@ The API reclaims a delivered command after two minutes if no result arrives. Mos
 - Volume max
 - DND off / total silence
 - Screen on/off
+- Home screen and Back navigation
+- Stop active media playback
 - Private DNS provider (dns_set)
 
 DNS is the only operation that uses root shell. The API validates and normalizes the hostname before it is queued. No arbitrary shell text is accepted.
