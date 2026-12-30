@@ -97,7 +97,7 @@ function resolveDnsProvider(input) {
 }
 function parseTerminalInput(input) {
   if (typeof input !== "string" || input.length > 180) return { error:"invalid_command" };
-  const words = input.trim().toLowerCase().split(/\\s+/);
+  const words = input.trim().toLowerCase().replaceAll("\\t", " ").split(" ").filter(Boolean);
   if (words.length !== 3 || words[0] !== "dns" || words[1] !== "set") {
     return { error:"unsupported_terminal_command", message:"Currently supported: dns set 1.1.1.1 (or a DNS-over-TLS provider hostname)." };
   }
@@ -106,7 +106,7 @@ function parseTerminalInput(input) {
   return { params:{ cmd:"dns_set", dns:hostname }, output:"Private DNS provider: " + hostname };
 }
 
-app.get("/healthz", async () => ({ ok:true, service:"remote-control-api", configured:Boolean(TOKEN && WEBHOOK_URL) }));
+app.get("/healthz", async () => ({ ok:true, service:"remote-control-api", configured:Boolean(TOKEN && WEBHOOK_URL), accountsConfigured:Boolean(pool && JWKS && NEON_AUTH_BASE_URL) }));
 app.get("/api/status", async (request, reply) => {
   if (!authenticate(request, reply)) return;
   return { ok:true, device:"reachable", commands:COMMANDS.size, terminalCommands:["dns set <provider>"] };
@@ -326,7 +326,7 @@ app.post("/api/devices/:deviceId/commands", async (request, reply) => {
   return {ok:true,command:inserted.rows[0],message:"Command queued. Device-side command polling must be enabled in the MacroDroid agent before it can execute."};
 });
 
-app.setErrorHandler((error, request, reply) => {
+app.addHook("onClose", async () => { if (pool) await pool.end(); });\n\napp.setErrorHandler((error, request, reply) => {
   request.log.error(error);
   reply.code(error.statusCode || 500).send({ ok:false, error:"request_failed" });
 });
