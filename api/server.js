@@ -17,7 +17,7 @@ const NEON_AUTH_JWKS_URL = process.env.NEON_AUTH_JWKS_URL || "";
 const pool = DATABASE_URL ? new Pool({ connectionString:DATABASE_URL, max:5, idleTimeoutMillis:30_000, connectionTimeoutMillis:5_000 }) : null;
 const JWKS = NEON_AUTH_JWKS_URL ? createRemoteJWKSet(new URL(NEON_AUTH_JWKS_URL)) : null;
 
-const DEVICE_COMMANDS = new Set(["wifi_on","wifi_off","wifi_toggle","data_on","data_off","bluetooth_on","bluetooth_off","hotspot_on","hotspot_off","torch_on","torch_off","volume_max","dnd_off","dnd_silence","screen_on","screen_off","dns_set"]);
+const DEVICE_COMMANDS = new Set(["wifi_on","wifi_off","wifi_toggle","data_on","data_off","bluetooth_on","bluetooth_off","hotspot_on","hotspot_off","torch_on","torch_off","volume_max","dnd_off","dnd_silence","screen_on","screen_off","home","back","stop_sound","dns_set"]);
 
 const COMMANDS = new Set([
   "wifi_on","wifi_off","wifi_toggle","data_on","data_off",
