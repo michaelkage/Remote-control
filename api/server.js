@@ -17,6 +17,8 @@ const NEON_AUTH_JWKS_URL = process.env.NEON_AUTH_JWKS_URL || "";
 const pool = DATABASE_URL ? new Pool({ connectionString:DATABASE_URL, max:5, idleTimeoutMillis:30_000, connectionTimeoutMillis:5_000 }) : null;
 const JWKS = NEON_AUTH_JWKS_URL ? createRemoteJWKSet(new URL(NEON_AUTH_JWKS_URL)) : null;
 
+const DEVICE_COMMANDS = new Set(["wifi_on","wifi_off","wifi_toggle","data_on","data_off","bluetooth_on","bluetooth_off","hotspot_on","hotspot_off","torch_on","torch_off","volume_max","dnd_off","dnd_silence","screen_on","screen_off","dns_set"]);
+
 const COMMANDS = new Set([
   "wifi_on","wifi_off","wifi_toggle","data_on","data_off",
   "bluetooth_on","bluetooth_off","hotspot_on","hotspot_off",
@@ -347,7 +349,7 @@ app.post("/api/devices/:deviceId/commands", async (request, reply) => {
   if (!/^[0-9a-f-]{36}$/i.test(deviceId)) return reply.code(400).send({ok:false,error:"invalid_device_id"});
   const command = typeof request.body?.command === "string" ? request.body.command : "";
   let parameters = request.body?.parameters && typeof request.body.parameters === "object" && !Array.isArray(request.body.parameters) ? request.body.parameters : {};
-  if (!COMMANDS.has(command) && command !== "dns_set") return reply.code(400).send({ok:false,error:"unsupported_command"});
+  if (!DEVICE_COMMANDS.has(command)) return reply.code(400).send({ok:false,error:"unsupported_command"});
   if (Buffer.byteLength(JSON.stringify(parameters)) > 2048) return reply.code(400).send({ok:false,error:"parameters_too_large"});
   if (command === "dns_set") {
     const hostname = typeof parameters.hostname === "string" ? resolveDnsProvider(parameters.hostname) : null;
@@ -367,7 +369,7 @@ app.post("/api/devices/:deviceId/commands", async (request, reply) => {
     "INSERT INTO public.device_commands (device_id,requested_by_user_id,command,parameters) VALUES ($1,$2,$3,$4::jsonb) RETURNING id,status,requested_at",
     [deviceId,userId,command,JSON.stringify(parameters)]
   );
-  return {ok:true,command:inserted.rows[0],message:"Command queued. Device-side command polling must be enabled in the MacroDroid agent before it can execute."};
+  return {ok:true,command:inserted.rows[0],message:"Command queued for this device. MacroDroid will execute it on its next check-in."};
 });
 
 app.addHook("onClose", async () => { if (pool) await pool.end(); });
