@@ -1,4 +1,4 @@
-name: API checks
+name: API and frontend checks
 
 on:
   push:
@@ -6,11 +6,11 @@ on:
     paths:
       - "api/**"
       - "frontend/**"
-      - "frontend/**"
       - ".github/workflows/api.yml"
   pull_request:
     paths:
       - "api/**"
+      - "frontend/**"
       - ".github/workflows/api.yml"
 
 jobs:
