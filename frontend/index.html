@@ -3,69 +3,107 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090d16">
-  <meta name="description" content="Private command centre for your Android device.">
-  <title>Remote Control — Device Command Centre</title>
+  <meta name="theme-color" content="#f5f5f7">
+  <meta name="description" content="A calm, secure control centre for your Android devices.">
+  <title>Remote Control</title>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
-  <main class="shell">
-    <header class="topbar">
-      <a class="brand" href="#"><span class="brand-mark">R</span><span>REMOTE<span class="muted"> / CONTROL</span></span></a>
-      <div class="top-actions"><span class="secure"><i></i> PRIVATE SESSION</span><button id="logout" class="ghost hidden">Lock</button></div>
-    </header>
-    <section id="login" class="login-panel">
-      <div class="eyebrow">PERSONAL DEVICE NETWORK</div>
-      <h1>Your phone.<br><span>Under your command.</span></h1>
-      <p class="sub">A private control room for your Android device. Authenticate to open your dashboard.</p>
-      <form id="login-form">
-        <label for="token">Access token</label>
-        <input id="token" type="password" autocomplete="current-password" placeholder="Enter your private access token" required>
-        <button class="primary" type="submit">Unlock control room <span>↗</span></button>
-        <p id="login-error" class="error" role="status"></p>
-      </form>
-      <p class="fine">Your token stays in this browser session and is never committed to the repository.</p>
-    </section>
-    <section id="dashboard" class="hidden">
-      <div class="hero">
-        <div><div class="eyebrow">DEVICE COMMAND CENTRE</div><h1>Good to have you<br><span>back, Michael.</span></h1><p class="sub">Remote actions, without the unnecessary noise.</p></div>
-        <div class="device-card"><div class="device-icon">▣</div><div><strong>Android device</strong><small id="device-status">Checking connection…</small></div><span id="status-dot" class="status-dot"></span></div>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Remote Control home"><span class="brand-icon">◉</span><span>Remote Control</span></a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view="overview"><span>⌂</span>Overview</button>
+        <button class="nav-item" data-view="controls"><span>◈</span>Controls</button>
+        <button class="nav-item" data-view="activity-view"><span>◷</span>Activity</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card"><span class="help-icon">?</span><div><b>Need a hand?</b><small>Learn how device pairing works.</small></div></div>
+        <button id="logout" class="profile-button"><span class="avatar">M</span><span><b>Personal workspace</b><small>Secure session</small></span><span class="profile-more">···</span></button>
       </div>
-      <div class="notice"><span>ⓘ</span><p>Commands are sent to MacroDroid. A successful delivery means the webhook accepted the request, not that Android confirmed the action.</p></div>
-      <div class="section-head"><div><div class="eyebrow">QUICK ACTIONS</div><h2>Connectivity</h2></div><span class="section-count">01 / NETWORK</span></div>
-      <div class="grid">
-        <button class="command" data-command="wifi_toggle"><span class="cmd-icon">⌁</span><span><b>Wi-Fi toggle</b><small>Switch wireless network</small></span><em>↗</em></button>
-        <button class="command" data-command="data_on"><span class="cmd-icon">⇅</span><span><b>Mobile data on</b><small>Enable cellular data</small></span><em>↗</em></button>
-        <button class="command" data-command="data_off"><span class="cmd-icon">⇵</span><span><b>Mobile data off</b><small>Disable cellular data</small></span><em>↗</em></button>
-        <button class="command" data-command="bluetooth_on"><span class="cmd-icon">ᛒ</span><span><b>Bluetooth on</b><small>Enable Bluetooth</small></span><em>↗</em></button>
-        <button class="command" data-command="bluetooth_off"><span class="cmd-icon">ᛒ</span><span><b>Bluetooth off</b><small>Disable Bluetooth</small></span><em>↗</em></button>
-        <button class="command" data-command="hotspot_on"><span class="cmd-icon">◉</span><span><b>Hotspot on</b><small>Share your connection</small></span><em>↗</em></button>
-        <button class="command" data-command="hotspot_off"><span class="cmd-icon">◎</span><span><b>Hotspot off</b><small>Stop connection sharing</small></span><em>↗</em></button>
-      </div>
-      <div class="section-head"><div><div class="eyebrow">DEVICE CONTROLS</div><h2>Hardware & system</h2></div><span class="section-count">02 / CONTROL</span></div>
-      <div class="grid">
-        <button class="command" data-command="torch_on"><span class="cmd-icon">✳</span><span><b>Torch on</b><small>Turn on flashlight</small></span><em>↗</em></button>
-        <button class="command" data-command="torch_off"><span class="cmd-icon">✧</span><span><b>Torch off</b><small>Turn off flashlight</small></span><em>↗</em></button>
-        <button class="command" data-command="volume_max"><span class="cmd-icon">◖</span><span><b>Maximum volume</b><small>Raise audio streams</small></span><em>↗</em></button>
-        <button class="command" data-command="dnd_off"><span class="cmd-icon">◌</span><span><b>Disable DND</b><small>Allow interruptions</small></span><em>↗</em></button>
-        <button class="command" data-command="dnd_silence"><span class="cmd-icon">◍</span><span><b>Silence DND</b><small>Silence notifications</small></span><em>↗</em></button>
-        <button class="command" data-command="screen_on"><span class="cmd-icon">▣</span><span><b>Wake screen</b><small>Turn display on</small></span><em>↗</em></button>
-        <button class="command" data-command="screen_off"><span class="cmd-icon">▪</span><span><b>Turn screen off</b><small>Lock display</small></span><em>↗</em></button>
-        <button class="command danger" data-command="stop_sound"><span class="cmd-icon">■</span><span><b>Stop sound</b><small>Stop MacroDroid playback</small></span><em>↗</em></button>
-      </div>
-      <div class="section-head"><div><div class="eyebrow">ANDROID NAVIGATION</div><h2>Move around</h2></div><span class="section-count">03 / NAVIGATION</span></div>
-      <div class="nav-grid">
-        <button class="nav-command" data-command="back"><b>←</b><span>Back</span></button>
-        <button class="nav-command" data-command="home"><b>⌂</b><span>Home</span></button>
-        <button class="nav-command" data-command="recent"><b>▤</b><span>Recent apps</span></button>
-        <button class="nav-command" data-command="quick_settings"><b>☷</b><span>Quick settings</span></button>
-      </div>
-      <div class="section-head"><div><div class="eyebrow">LIVE FEED</div><h2>Activity</h2></div><button id="clear-log" class="ghost">Clear log</button></div>
-      <div id="activity" class="activity"><p class="empty">Your commands will appear here.</p></div>
-      <footer><span>REMOTE CONTROL 2.0</span><span>BUILT FOR YOUR DEVICE · PRIVATE BY DESIGN</span></footer>
-    </section>
-  </main>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-icon">◉</span> Remote Control</div>
+        <div class="breadcrumb">Workspace <span>/</span> <b id="breadcrumb-current">Overview</b></div>
+        <div class="top-right"><span class="secure-pill"><i></i> Encrypted session</span><button id="theme-toggle" class="icon-button" aria-label="Toggle appearance" title="Toggle appearance">◐</button></div>
+      </header>
+
+      <section id="login" class="login-wrap">
+        <div class="login-card">
+          <div class="login-mark">◉</div>
+          <p class="overline">YOUR DEVICES, IN ONE PLACE</p>
+          <h1>Everything in<br>its right place.</h1>
+          <p class="muted-copy">Sign in to securely manage your Android device from anywhere.</p>
+          <form id="login-form">
+            <label for="token">Access token</label>
+            <input id="token" type="password" autocomplete="current-password" placeholder="Enter your access token" required>
+            <button class="primary-button" type="submit">Continue <span>→</span></button>
+            <p id="login-error" class="error" role="status"></p>
+          </form>
+          <p class="fine-print">Your token stays in this browser session.</p>
+        </div>
+      </section>
+
+      <section id="dashboard" class="dashboard hidden">
+        <div class="page-heading">
+          <div><p class="overline">PERSONAL WORKSPACE</p><h1>Welcome back<span class="period">.</span></h1><p class="muted-copy">Your device, at a glance. Everything you need, nothing you don't.</p></div>
+          <button class="secondary-button" id="refresh-status">↻ <span>Refresh</span></button>
+        </div>
+
+        <section class="view-panel" data-panel="overview">
+          <div class="device-overview">
+            <div class="device-copy"><div class="device-label"><span class="device-glyph">▯</span> YOUR DEVICE</div><h2>Android phone</h2><p id="device-status" class="device-state">Checking connection…</p><div class="device-meta"><span id="connection-indicator" class="connection-dot"></span><span id="connection-label">Checking connection</span></div></div>
+            <div class="phone-art" aria-hidden="true"><div class="phone-screen"><div class="phone-speaker"></div><div class="phone-time">9:41</div><div class="phone-widget"></div><div class="phone-widget short"></div><div class="phone-dock"><i></i><i></i><i></i></div></div></div>
+          </div>
+          <div class="section-title"><div><p class="overline">AT A GLANCE</p><h2>Quick actions</h2></div><button class="text-button" data-go="controls">All controls <span>→</span></button></div>
+          <div class="quick-grid">
+            <button class="quick-card" data-command="wifi_toggle"><span class="quick-icon blue">⌁</span><b>Wi-Fi</b><small>Toggle connection</small><span class="card-arrow">↗</span></button>
+            <button class="quick-card" data-command="bluetooth_on"><span class="quick-icon purple">ᛒ</span><b>Bluetooth</b><small>Turn on</small><span class="card-arrow">↗</span></button>
+            <button class="quick-card" data-command="torch_on"><span class="quick-icon amber">✳</span><b>Flashlight</b><small>Turn on</small><span class="card-arrow">↗</span></button>
+            <button class="quick-card" data-command="stop_sound"><span class="quick-icon rose">◼</span><b>Stop sound</b><small>Silence playback</small><span class="card-arrow">↗</span></button>
+          </div>
+          <div class="section-title activity-title"><div><p class="overline">RECENT</p><h2>Latest activity</h2></div><button class="text-button" data-go="activity-view">View all <span>→</span></button></div>
+          <div id="recent-activity" class="activity-card"><p class="empty">Your recent actions will appear here.</p></div>
+        </section>
+
+        <section class="view-panel hidden" data-panel="controls">
+          <div class="section-title first-section"><div><p class="overline">DEVICE MANAGEMENT</p><h2>Controls</h2><p class="muted-copy">The essentials, organised around how you use your phone.</p></div></div>
+          <div class="control-group"><div class="group-heading"><span class="group-icon blue">⌁</span><div><h3>Connectivity</h3><p>Manage your wireless connections.</p></div></div><div class="control-list">
+            <button class="control-row" data-command="wifi_toggle"><span><b>Wi-Fi</b><small>Switch wireless networking</small></span><em>Toggle <i>→</i></em></button>
+            <button class="control-row" data-command="data_on"><span><b>Mobile data</b><small>Enable cellular data</small></span><em>Turn on <i>→</i></em></button>
+            <button class="control-row" data-command="data_off"><span><b>Mobile data</b><small>Disable cellular data</small></span><em>Turn off <i>→</i></em></button>
+            <button class="control-row" data-command="bluetooth_on"><span><b>Bluetooth</b><small>Enable nearby device connections</small></span><em>Turn on <i>→</i></em></button>
+            <button class="control-row" data-command="bluetooth_off"><span><b>Bluetooth</b><small>Disable nearby device connections</small></span><em>Turn off <i>→</i></em></button>
+            <button class="control-row" data-command="hotspot_on"><span><b>Personal hotspot</b><small>Share your mobile connection</small></span><em>Turn on <i>→</i></em></button>
+            <button class="control-row" data-command="hotspot_off"><span><b>Personal hotspot</b><small>Stop sharing your connection</small></span><em>Turn off <i>→</i></em></button>
+          </div></div>
+          <div class="control-group"><div class="group-heading"><span class="group-icon amber">◉</span><div><h3>Device & sound</h3><p>Quick access to useful device actions.</p></div></div><div class="control-list">
+            <button class="control-row" data-command="torch_on"><span><b>Flashlight</b><small>Turn on the camera light</small></span><em>Turn on <i>→</i></em></button>
+            <button class="control-row" data-command="torch_off"><span><b>Flashlight</b><small>Turn off the camera light</small></span><em>Turn off <i>→</i></em></button>
+            <button class="control-row" data-command="volume_max"><span><b>Maximum volume</b><small>Raise audio streams</small></span><em>Run <i>→</i></em></button>
+            <button class="control-row" data-command="dnd_off"><span><b>Do Not Disturb</b><small>Allow notifications again</small></span><em>Disable <i>→</i></em></button>
+            <button class="control-row" data-command="dnd_silence"><span><b>Do Not Disturb</b><small>Silence notifications</small></span><em>Enable <i>→</i></em></button>
+            <button class="control-row" data-command="screen_on"><span><b>Wake screen</b><small>Turn the display on</small></span><em>Run <i>→</i></em></button>
+            <button class="control-row" data-command="screen_off"><span><b>Lock screen</b><small>Turn the display off</small></span><em>Run <i>→</i></em></button>
+            <button class="control-row danger-row" data-command="stop_sound"><span><b>Stop sound</b><small>Stop active MacroDroid playback</small></span><em>Stop <i>→</i></em></button>
+          </div></div>
+          <div class="control-group"><div class="group-heading"><span class="group-icon purple">⌘</span><div><h3>Navigation</h3><p>Move around your phone remotely.</p></div></div><div class="navigation-pad">
+            <button data-command="back"><b>←</b><span>Back</span></button><button data-command="home"><b>⌂</b><span>Home</span></button><button data-command="recent"><b>▤</b><span>Recent apps</span></button><button data-command="quick_settings"><b>☷</b><span>Quick settings</span></button>
+          </div></div>
+        </section>
+
+        <section class="view-panel hidden" data-panel="activity-view">
+          <div class="section-title first-section"><div><p class="overline">YOUR DEVICE HISTORY</p><h2>Activity</h2><p class="muted-copy">A local history of actions sent from this browser session.</p></div><button id="clear-log" class="secondary-button">Clear history</button></div>
+          <div id="activity" class="activity-card"><p class="empty">Your actions will appear here.</p></div>
+        </section>
+        <div class="delivery-note"><span>ⓘ</span> A delivered command means MacroDroid accepted the request. Android-side completion is not yet confirmed.</div>
+        <footer><span>REMOTE CONTROL</span><span>MADE FOR YOUR DEVICES</span></footer>
+      </section>
+    </main>
+  </div>
   <div id="toast" class="toast" role="status"></div>
   <script src="./config.js"></script><script src="./app.js"></script>
 </body>
