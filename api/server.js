@@ -147,7 +147,8 @@ async function requireUser(request, reply) {
     const { payload } = await jwtVerify(token, JWKS, { issuer:NEON_AUTH_BASE_URL });
     if (typeof payload.sub !== "string") throw new Error("missing_subject");
     return payload.sub;
-  } catch {
+  } catch (error) {
+    request.log.warn({ reason:error?.code || error?.name || "token_verification_failed" }, "Neon session token rejected");
     reply.code(401).send({ok:false,error:"invalid_session"});
     return null;
   }
